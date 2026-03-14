@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms of Service & Privacy Policy - Arian B's Wordle</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #121213;
+      --surface: #1a1a1b;
+      --text: #e0e0e0;
+      --text-muted: #818384;
+      --green: #538D4E;
+      --yellow: #B59F3B;
+      --border: #3a3a3c;
+      --link: #6baaed;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .header-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .header-nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-left: 24px;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+
+    .header-nav a:hover,
+    .header-nav a.active {
+      color: var(--green);
+    }
+
+    /* Main content */
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .page-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .last-updated {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 40px;
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 48px 0;
+    }
+
+    /* Table of contents */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px 28px;
+      margin-bottom: 40px;
+    }
+
+    .toc-title {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .toc ol {
+      list-style: none;
+      counter-reset: toc-counter;
+    }
+
+    .toc li {
+      counter-increment: toc-counter;
+      margin-bottom: 6px;
+    }
+
+    .toc li::before {
+      content: counter(toc-counter) ". ";
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .toc a {
+      color: var(--link);
+      text-decoration: none;
+      font-size: 15px;
+    }
+
+    .toc a:hover {
+      text-decoration: underline;
+    }
+
+    /* Section headings */
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 40px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--green);
+      display: inline-block;
+    }
+
+    h2::before {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 2px;
+      margin-right: 10px;
+      content: "";
+      vertical-align: middle;
+    }
+
+    h3 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #fff;
+      margin-top: 24px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin-bottom: 14px;
+    }
+
+    ul, ol {
+      margin: 12px 0 16px 24px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    a {
+      color: var(--link);
+    }
+
+    strong {
+      color: #fff;
+    }
+
+    .highlight-box {
+      background: var(--surface);
+      border-left: 3px solid var(--green);
+      padding: 16px 20px;
+      border-radius: 0 6px 6px 0;
+      margin: 20px 0;
+    }
+
+    .highlight-box.warning {
+      border-left-color: var(--yellow);
+    }
+
+    .privacy-header {
+      margin-top: 60px;
+    }
+
+    /* Contact card */
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin-top: 24px;
+    }
+
+    .contact-card p {
+      margin-bottom: 8px;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--green);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .page-title { font-size: 24px; }
+      .container { padding: 24px 16px 60px; }
+      .header-nav a { margin-left: 16px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-title"><a href="/">Arian B's Wordle</a></div>
+      <nav class="header-nav">
+        <a href="#tos" class="active">Terms of Service</a>
+        <a href="#privacy">Privacy Policy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ===== TERMS OF SERVICE ===== -->
+    <div id="tos">
+      <h1 class="page-title">Terms of Service</h1>
+      <p class="last-updated">Last updated: March 13, 2026</p>
+
+      <div class="toc">
+        <div class="toc-title">Table of Contents</div>
+        <ol>
+          <li><a href="#acceptance">Acceptance of Terms</a></li>
+          <li><a href="#description">Description of Service</a></li>
+          <li><a href="#eligibility">Eligibility</a></li>
+          <li><a href="#accounts">Accounts &amp; Discord Integration</a></li>
+          <li><a href="#conduct">User Conduct</a></li>
+          <li><a href="#ip">Intellectual Property</a></li>
+          <li><a href="#availability">Service Availability</a></li>
+          <li><a href="#disclaimer">Disclaimer of Warranties</a></li>
+          <li><a href="#liability">Limitation of Liability</a></li>
+          <li><a href="#termination">Termination</a></li>
+          <li><a href="#changes-tos">Changes to Terms</a></li>
+        </ol>
+      </div>
+
+      <h2 id="acceptance">Acceptance of Terms</h2>
+      <p>By accessing or using Arian B's Wordle ("the Service"), available at <strong>wordle.arianbwordle.com</strong> and through Discord as an embedded Activity, you agree to be bound by these Terms of Service. If you do not agree to these terms, do not use the Service.</p>
+
+      <h2 id="description">Description of Service</h2>
+      <p>Arian B's Wordle is a free, community-driven word-guessing game operated for the <strong>Penjamin City</strong> Discord server. The Service allows users to:</p>
+      <ul>
+        <li>Play a daily 5-letter word guessing game with up to 6 attempts</li>
+        <li>View personal game statistics and leaderboards</li>
+        <li>Share game results within the Discord server</li>
+        <li>Access the game via Discord Activity (embedded app) or web browser</li>
+      </ul>
+      <p>Daily words are curated and set by designated server administrators. The Service is provided on an "as-is" basis for entertainment purposes.</p>
+
+      <h2 id="eligibility">Eligibility</h2>
+      <p>You must be at least 13 years old (or the minimum age required by Discord's Terms of Service in your jurisdiction) to use this Service. By using the Service, you represent that you meet this age requirement.</p>
+
+      <h2 id="accounts">Accounts &amp; Discord Integration</h2>
+      <p>The Service integrates with Discord for authentication and user identification. When you use the Service through Discord:</p>
+      <ul>
+        <li>Your Discord user ID, username, and avatar are used to identify you within the game</li>
+        <li>You are responsible for maintaining the security of your Discord account</li>
+        <li>You agree to Discord's own <a href="https://discord.com/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="https://discord.com/privacy" target="_blank" rel="noopener">Privacy Policy</a></li>
+      </ul>
+      <p>When accessing the Service directly via web browser without Discord authentication, you may play as a guest with limited functionality.</p>
+
+      <h2 id="conduct">User Conduct</h2>
+      <p>You agree not to:</p>
+      <ul>
+        <li>Use automated tools, bots, or scripts to interact with the game</li>
+        <li>Attempt to reverse-engineer, exploit, or manipulate game mechanics</li>
+        <li>Share today's answer with other players before they have completed their game</li>
+        <li>Interfere with or disrupt the Service or servers connected to the Service</li>
+        <li>Attempt to gain unauthorized access to any part of the Service</li>
+        <li>Use the Service for any illegal or unauthorized purpose</li>
+      </ul>
+
+      <div class="highlight-box warning">
+        <strong>Fair Play:</strong> Sharing the daily word answer with other players ruins the experience for everyone. Repeated spoiling may result in removal from the game and the Discord server at the administrators' discretion.
+      </div>
+
+      <h2 id="ip">Intellectual Property</h2>
+      <p>Arian B's Wordle is an independent, fan-made project. The Wordle game concept was originally created by Josh Wardle. "Wordle" as a trademark is owned by The New York Times Company. This Service is not affiliated with, endorsed by, or connected to The New York Times Company or any official Wordle product.</p>
+      <p>The custom code, design, and branding specific to "Arian B's Wordle" are the property of the Service operator. You may not reproduce, distribute, or create derivative works from the Service without permission.</p>
+
+      <h2 id="availability">Service Availability</h2>
+      <p>The Service is provided free of charge and is hosted on personal infrastructure. We do not guarantee:</p>
+      <ul>
+        <li>Continuous, uninterrupted access to the Service</li>
+        <li>That the Service will be free from errors or bugs</li>
+        <li>That game data or statistics will be permanently preserved</li>
+        <li>Availability on all platforms (Discord Activity support varies by device and operating system)</li>
+      </ul>
+      <p>We reserve the right to modify, suspend, or discontinue the Service at any time without notice.</p>
+
+      <h2 id="disclaimer">Disclaimer of Warranties</h2>
+      <p>THE SERVICE IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE SERVICE WILL BE UNINTERRUPTED, SECURE, OR ERROR-FREE.</p>
+
+      <h2 id="liability">Limitation of Liability</h2>
+      <p>TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SERVICE OPERATOR SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF DATA, LOSS OF PROFITS, OR LOSS OF GOODWILL, ARISING OUT OF OR IN CONNECTION WITH YOUR USE OF THE SERVICE.</p>
+
+      <h2 id="termination">Termination</h2>
+      <p>We reserve the right to terminate or suspend your access to the Service at any time, with or without cause, and with or without notice. Reasons for termination may include, but are not limited to, violation of these Terms, disruptive behavior, or cheating.</p>
+
+      <h2 id="changes-tos">Changes to Terms</h2>
+      <p>We may update these Terms from time to time. Changes will be posted on this page with an updated "Last updated" date. Your continued use of the Service after changes are posted constitutes acceptance of the revised Terms.</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ===== PRIVACY POLICY ===== -->
+    <div id="privacy" class="privacy-header">
+      <h1 class="page-title">Privacy Policy <span class="badge">GDPR Aware</span></h1>
+      <p class="last-updated">Last updated: March 13, 2026</p>
+
+      <div class="toc">
+        <div class="toc-title">Table of Contents</div>
+        <ol>
+          <li><a href="#info-collect">Information We Collect</a></li>
+          <li><a href="#how-use">How We Use Your Information</a></li>
+          <li><a href="#data-storage">Data Storage &amp; Security</a></li>
+          <li><a href="#third-party">Third-Party Services</a></li>
+          <li><a href="#data-retention">Data Retention</a></li>
+          <li><a href="#your-rights">Your Rights</a></li>
+          <li><a href="#children">Children's Privacy</a></li>
+          <li><a href="#changes-privacy">Changes to This Policy</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ol>
+      </div>
+
+      <h2 id="info-collect">Information We Collect</h2>
+
+      <h3>Information provided through Discord</h3>
+      <p>When you play the game through Discord's Activity feature, the following information is collected via Discord's OAuth2 authentication:</p>
+      <ul>
+        <li><strong>Discord User ID</strong> &mdash; your unique numeric identifier on Discord</li>
+        <li><strong>Username / Display Name</strong> &mdash; your public Discord name</li>
+        <li><strong>Avatar URL</strong> &mdash; a link to your Discord profile picture</li>
+      </ul>
+      <p>We only request the <strong>"identify"</strong> scope from Discord. We do not access your email, friend list, messages, servers, or any other Discord data.</p>
+
+      <h3>Game data</h3>
+      <p>When you play the game, we automatically collect:</p>
+      <ul>
+        <li>Your guesses and their results (correct, present, absent)</li>
+        <li>Number of guesses per game</li>
+        <li>Win/loss outcome</li>
+        <li>Date and Wordle number of each game played</li>
+      </ul>
+
+      <h3>Information we do NOT collect</h3>
+      <ul>
+        <li>Email addresses</li>
+        <li>IP addresses</li>
+        <li>Device or browser information</li>
+        <li>Cookies for tracking purposes</li>
+        <li>Location data</li>
+        <li>Payment information (the Service is free)</li>
+      </ul>
+
+      <h2 id="how-use">How We Use Your Information</h2>
+      <p>The information we collect is used exclusively to:</p>
+      <ul>
+        <li>Identify you within the game so your progress is saved</li>
+        <li>Display your username and avatar on leaderboards and stats</li>
+        <li>Calculate and show personal statistics (win rate, streaks, guess distribution)</li>
+        <li>Prevent duplicate plays on the same daily puzzle</li>
+        <li>Enable sharing of game results within the Discord server</li>
+      </ul>
+
+      <div class="highlight-box">
+        <strong>We do not:</strong> sell your data, share it with advertisers, use it for profiling, or transmit it to any third party beyond what is described in this policy.
+      </div>
+
+      <h2 id="data-storage">Data Storage &amp; Security</h2>
+      <p>All game data is stored in a local SQLite database on the server that runs the Service. This means:</p>
+      <ul>
+        <li>Data is stored locally, not in a cloud database service</li>
+        <li>Access to the database is limited to the Service operator</li>
+        <li>The server is accessed via Cloudflare's secure tunnel infrastructure, providing encryption in transit</li>
+      </ul>
+      <p>While we take reasonable measures to protect your data, no method of electronic storage is 100% secure. We cannot guarantee absolute security of your data.</p>
+
+      <h2 id="third-party">Third-Party Services</h2>
+      <p>The Service interacts with the following third-party services:</p>
+      <ul>
+        <li><strong>Discord</strong> &mdash; for user authentication and the Activity platform. Discord's privacy policy applies to data processed by Discord. <a href="https://discord.com/privacy" target="_blank" rel="noopener">Discord Privacy Policy</a></li>
+        <li><strong>Cloudflare</strong> &mdash; for DNS, tunneling, and content delivery. Cloudflare may process connection metadata as part of its infrastructure. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Privacy Policy</a></li>
+      </ul>
+      <p>We do not use analytics services, advertising networks, or social media tracking pixels.</p>
+
+      <h2 id="data-retention">Data Retention</h2>
+      <p>Game results and statistics are retained indefinitely to maintain leaderboard history and personal statistics. If you wish to have your data removed, see the <a href="#your-rights">Your Rights</a> section below.</p>
+
+      <h2 id="your-rights">Your Rights</h2>
+      <p>You have the right to:</p>
+      <ul>
+        <li><strong>Access</strong> &mdash; request a copy of the data we hold about you</li>
+        <li><strong>Correction</strong> &mdash; request correction of inaccurate data</li>
+        <li><strong>Deletion</strong> &mdash; request deletion of your data from our database</li>
+        <li><strong>Portability</strong> &mdash; request your data in a machine-readable format</li>
+      </ul>
+      <p>To exercise any of these rights, contact the Service operator through the Discord server or using the contact information below. We will respond to requests within 30 days.</p>
+
+      <h2 id="children">Children's Privacy</h2>
+      <p>The Service is not directed at children under 13. We do not knowingly collect personal information from children under 13. If you believe a child under 13 has provided us with personal information, please contact us so we can delete it.</p>
+
+      <h2 id="changes-privacy">Changes to This Policy</h2>
+      <p>We may update this Privacy Policy from time to time. Changes will be posted on this page with an updated "Last updated" date. We encourage you to review this page periodically.</p>
+
+      <h2 id="contact">Contact</h2>
+      <p>If you have any questions about these Terms or our Privacy Policy, you can reach us through:</p>
+      <div class="contact-card">
+        <p><strong>Discord Server:</strong> Penjamin City</p>
+        <p><strong>Service Operator:</strong> Arian B</p>
+        <p><strong>Website:</strong> <a href="https://wordle.arianbwordle.com">wordle.arianbwordle.com</a></p>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Arian B's Wordle &mdash; Penjamin City. Not affiliated with The New York Times Company.
+  </footer>
+
+</body>
+</html>

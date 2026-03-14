@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Arian B's Wordle</title>
+  <style>
+    /* ==================== CSS RESET & VARIABLES ==================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #538D4E;
+      --yellow: #B59F3B;
+      --gray: #3A3A3C;
+      --light-gray: #818384;
+      --key-bg: #818384;
+      --key-text: #fff;
+      --tile-border: #3A3A3C;
+      --tile-text: #fff;
+      --bg: #121213;
+      --header-bg: #121213;
+      --text: #fff;
+      --subtext: #818384;
+      --modal-bg: #1A1A1B;
+      --key-hover: #9a9a9d;
+      --splash-bg: #121213;
+      --tile-empty-border: #3A3A3C;
+      --tile-filled-border: #565758;
+      --toast-bg: #fff;
+      --toast-text: #121213;
+    }
+
+    [data-theme="light"] {
+      --gray: #787C7E;
+      --light-gray: #d3d6da;
+      --key-bg: #d3d6da;
+      --key-text: #1a1a1b;
+      --tile-border: #d3d6da;
+      --tile-text: #1a1a1b;
+      --bg: #ffffff;
+      --header-bg: #ffffff;
+      --text: #1a1a1b;
+      --subtext: #787C7E;
+      --modal-bg: #ffffff;
+      --key-hover: #c0c3c7;
+      --splash-bg: #ffffff;
+      --tile-empty-border: #d3d6da;
+      --tile-filled-border: #878a8c;
+      --toast-bg: #1a1a1b;
+      --toast-text: #fff;
+    }
+
+    [data-theme="light"] .tile.correct { --tile-text: #fff; }
+    [data-theme="light"] .tile.present { --tile-text: #fff; }
+    [data-theme="light"] .tile.absent { --tile-text: #fff; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    /* ==================== SPLASH SCREEN ==================== */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--splash-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity 0.4s ease;
+    }
+
+    #splash-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .splash-logo {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 20px;
+    }
+
+    .splash-logo svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .splash-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .splash-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      font-family: 'Georgia', 'Times New Roman', serif;
+    }
+
+    .splash-subtitle {
+      font-size: 16px;
+      color: var(--subtext);
+      text-align: center;
+      max-width: 300px;
+      line-height: 1.5;
+      margin-bottom: 40px;
+    }
+
+    .splash-date {
+      font-size: 14px;
+      color: var(--subtext);
+      margin-top: 30px;
+    }
+
+    .splash-number {
+      font-size: 13px;
+      color: var(--subtext);
+      margin-top: 4px;
+    }
+
+    .play-btn {
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      border-radius: 50px;
+      padding: 16px 60px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .play-btn:hover { opacity: 0.85; transform: scale(1.02); }
+    .play-btn:active { transform: scale(0.98); }
+
+    /* ==================== GAME LAYOUT ==================== */
+    #game-screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    #game-screen.active {
+      display: flex;
+    }
+
+    /* ==================== HEADER ==================== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--tile-border);
+      flex-shrink: 0;
+      min-height: 52px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-stats-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 20px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 800;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      letter-spacing: -0.3px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 20px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      transition: color 0.2s;
+    }
+
+    .theme-toggle:hover { color: var(--yellow); }
+
+    .wordle-number {
+      font-size: 12px;
+      color: var(--subtext);
+    }
+
+    /* ==================== BOARD ==================== */
+    .board-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .board {
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+      gap: 5px;
+      width: 100%;
+      max-width: 330px;
+      aspect-ratio: 5 / 6;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .tile {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 700;
+      text-transform: uppercase;
+      border: 2px solid var(--tile-empty-border);
+      color: var(--tile-text);
+      transition: border-color 0.1s;
+      user-select: none;
+    }
+
+    .tile.filled {
+      border-color: var(--tile-filled-border);
+      animation: pop 0.1s ease;
+    }
+
+    .tile.correct {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .tile.present {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: #fff;
+    }
+
+    .tile.absent {
+      background: var(--gray);
+      border-color: var(--gray);
+      color: #fff;
+    }
+
+    .tile.reveal {
+      animation: flipIn 0.3s ease forwards;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes flipIn {
+      0% { transform: rotateX(0); }
+      50% { transform: rotateX(90deg); }
+      100% { transform: rotateX(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .row.shake {
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-20px); }
+      60% { transform: translateY(-8px); }
+    }
+
+    .tile.win-bounce {
+      animation: bounce 0.6s ease;
+    }
+
+    /* ==================== KEYBOARD ==================== */
+    .keyboard {
+      padding: 8px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .key {
+      height: 52px;
+      min-width: 32px;
+      padding: 0 6px;
+      border-radius: 4px;
+      border: none;
+      background: var(--key-bg);
+      color: var(--key-text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      transition: background 0.15s, transform 0.1s;
+      flex: 1;
+      max-width: 44px;
+    }
+
+    .key:hover { background: var(--key-hover); }
+    .key:active { transform: scale(0.95); }
+
+    .key.wide {
+      min-width: 56px;
+      max-width: 66px;
+      font-size: 12px;
+    }
+
+    .key.correct { background: var(--green); color: #fff; }
+    .key.present { background: var(--yellow); color: #fff; }
+    .key.absent { background: var(--gray); color: #fff; }
+
+    /* ==================== TOAST ==================== */
+    .toast-container {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toast {
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      animation: fadeInOut 2s ease forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(-10px); }
+      15% { opacity: 1; transform: translateY(0); }
+      80% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* ==================== STATS MODAL ==================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--modal-bg);
+      border-radius: 12px;
+      padding: 24px;
+      width: 90%;
+      max-width: 420px;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: var(--subtext);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .modal h2 {
+      text-align: center;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--subtext);
+    }
+
+    .dist-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .dist-num {
+      width: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .dist-bar {
+      background: var(--gray);
+      color: #fff;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 24px;
+      text-align: right;
+      border-radius: 2px;
+      transition: width 0.5s ease;
+    }
+
+    .dist-bar.highlight {
+      background: var(--green);
+    }
+
+    /* ==================== LEADERBOARD SECTION ==================== */
+    .leaderboard-section {
+      margin-top: 20px;
+      border-top: 1px solid var(--tile-border);
+      padding-top: 16px;
+    }
+
+    .leaderboard-section h3 {
+      text-align: center;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .lb-entry {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: rgba(128,128,128,0.08);
+    }
+
+    .lb-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--gray);
+    }
+
+    .lb-info {
+      flex: 1;
+    }
+
+    .lb-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .lb-result {
+      font-size: 12px;
+      color: var(--subtext);
+    }
+
+    .lb-mini-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .lb-mini-row {
+      display: flex;
+      gap: 1px;
+    }
+
+    .lb-mini-cell {
+      width: 8px;
+      height: 8px;
+      border-radius: 1px;
+    }
+
+    .lb-mini-cell.correct { background: var(--green); }
+    .lb-mini-cell.present { background: var(--yellow); }
+    .lb-mini-cell.absent { background: var(--gray); }
+
+    /* ==================== GAME OVER BANNER ==================== */
+    .game-over-banner {
+      display: none;
+      text-align: center;
+      padding: 12px;
+      flex-shrink: 0;
+    }
+
+    .game-over-banner.active {
+      display: block;
+    }
+
+    .game-over-banner .answer {
+      font-size: 14px;
+      color: var(--subtext);
+      margin-bottom: 8px;
+    }
+
+    .share-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 32px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .share-btn:hover { opacity: 0.85; }
+
+    /* ==================== LOADING ==================== */
+    .loading-dots {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .loading-dots span {
+      width: 8px;
+      height: 8px;
+      background: var(--subtext);
+      border-radius: 50%;
+      animation: dotPulse 1.2s infinite ease-in-out;
+    }
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes dotPulse {
+      0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ==================== NO WORD STATE ==================== */
+    .no-word-msg {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--subtext);
+    }
+
+    .no-word-msg h2 {
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== SPLASH SCREEN ==================== -->
+  <div id="splash-screen">
+    <div class="splash-logo" id="splash-logo">
+      <!-- Default SVG logo (replaced if custom LOGO_URL is set) -->
+      <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="2" width="23" height="23" rx="2" fill="var(--gray)" stroke="var(--tile-border)"/>
+        <rect x="29" y="2" width="23" height="23" rx="2" fill="var(--yellow)" stroke="var(--yellow)"/>
+        <rect x="56" y="2" width="23" height="23" rx="2" fill="var(--green)" stroke="var(--green)"/>
+        <rect x="2" y="29" width="23" height="23" rx="2" fill="var(--yellow)" stroke="var(--yellow)"/>
+        <rect x="29" y="29" width="23" height="23" rx="2" fill="var(--green)" stroke="var(--green)"/>
+        <rect x="56" y="29" width="23" height="23" rx="2" fill="var(--green)" stroke="var(--green)"/>
+        <rect x="2" y="56" width="23" height="23" rx="2" fill="var(--green)" stroke="var(--green)"/>
+        <rect x="29" y="56" width="23" height="23" rx="2" fill="var(--green)" stroke="var(--green)"/>
+        <rect x="56" y="56" width="23" height="23" rx="2" fill="var(--green)" stroke="var(--green)"/>
+      </svg>
+    </div>
+    <div class="splash-title">Arian B's Wordle</div>
+    <div class="splash-subtitle">Get 6 chances to guess a 5-letter word curated by Arian B.</div>
+    <button class="play-btn" id="play-btn" onclick="startGame()">Play</button>
+    <div class="splash-date" id="splash-date"></div>
+    <div class="splash-number" id="splash-number"></div>
+    <a href="/terms.html" target="_blank" style="margin-top:24px; color:var(--subtext); font-size:12px; text-decoration:none; opacity:0.7; transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">Terms of Service & Privacy Policy</a>
+  </div>
+
+  <!-- ==================== GAME SCREEN ==================== -->
+  <div id="game-screen">
+    <!-- HEADER -->
+    <div class="header">
+      <div class="header-left">
+        <button class="header-stats-btn" onclick="showStatsModal()" title="Stats">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 22V8h4v14H3zm7 0V2h4v20h-4zm7 0V10h4v12h-4z"/>
+          </svg>
+        </button>
+      </div>
+      <div>
+        <div class="header-title">Arian B's Wordle</div>
+        <div class="wordle-number" id="header-wordle-number"></div>
+      </div>
+      <div class="header-right">
+        <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+          <svg id="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+          </svg>
+          <svg id="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+            <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST MESSAGES -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- GAME BOARD -->
+    <div class="board-container">
+      <div class="board" id="board"></div>
+    </div>
+
+    <!-- GAME OVER BANNER -->
+    <div class="game-over-banner" id="game-over-banner">
+      <div class="answer" id="answer-text"></div>
+      <button class="share-btn" onclick="shareResult()">Share</button>
+    </div>
+
+    <!-- KEYBOARD -->
+    <div class="keyboard" id="keyboard">
+      <div class="kb-row">
+        <button class="key" data-key="Q">Q</button>
+        <button class="key" data-key="W">W</button>
+        <button class="key" data-key="E">E</button>
+        <button class="key" data-key="R">R</button>
+        <button class="key" data-key="T">T</button>
+        <button class="key" data-key="Y">Y</button>
+        <button class="key" data-key="U">U</button>
+        <button class="key" data-key="I">I</button>
+        <button class="key" data-key="O">O</button>
+        <button class="key" data-key="P">P</button>
+      </div>
+      <div class="kb-row">
+        <div style="flex:0.5"></div>
+        <button class="key" data-key="A">A</button>
+        <button class="key" data-key="S">S</button>
+        <button class="key" data-key="D">D</button>
+        <button class="key" data-key="F">F</button>
+        <button class="key" data-key="G">G</button>
+        <button class="key" data-key="H">H</button>
+        <button class="key" data-key="J">J</button>
+        <button class="key" data-key="K">K</button>
+        <button class="key" data-key="L">L</button>
+        <div style="flex:0.5"></div>
+      </div>
+      <div class="kb-row">
+        <button class="key wide" data-key="ENTER">ENTER</button>
+        <button class="key" data-key="Z">Z</button>
+        <button class="key" data-key="X">X</button>
+        <button class="key" data-key="C">C</button>
+        <button class="key" data-key="V">V</button>
+        <button class="key" data-key="B">B</button>
+        <button class="key" data-key="N">N</button>
+        <button class="key" data-key="M">M</button>
+        <button class="key wide" data-key="BACKSPACE">
+          <svg width="20" height="18" viewBox="0 0 24 20" fill="currentColor">
+            <path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 10l5.41 6.12c.36.53.9.88 1.59.88h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STATS MODAL ==================== -->
+  <div class="modal-overlay" id="stats-modal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeStatsModal()">&times;</button>
+      <h2>Statistics</h2>
+      <div class="stat-row" id="stat-row">
+        <div class="stat-item">
+          <div class="stat-value" id="stat-played">0</div>
+          <div class="stat-label">Played</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="stat-win">0</div>
+          <div class="stat-label">Win %</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="stat-streak">0</div>
+          <div class="stat-label">Current<br>Streak</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="stat-max-streak">0</div>
+          <div class="stat-label">Max<br>Streak</div>
+        </div>
+      </div>
+
+      <h2>Guess Distribution</h2>
+      <div id="guess-distribution"></div>
+
+      <div class="leaderboard-section" id="leaderboard-section">
+        <h3>Today's Players</h3>
+        <div id="leaderboard-entries"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discord Embedded App SDK -->
+  <script src="https://unpkg.com/@discord/embedded-app-sdk@1/dist/index.js" crossorigin></script>
+
+  <script>
+    // ==================== GAME STATE ====================
+    let gameState = {
+      wordleNumber: 0,
+      currentRow: 0,
+      currentCol: 0,
+      guesses: [],       // array of guess strings
+      evaluations: [],   // array of evaluation arrays
+      gameOver: false,
+      won: false,
+      userId: null,
+      username: null,
+      avatarUrl: null
+    };
+
+    let keyStates = {}; // letter -> best state
+    const WORD_LENGTH = 5;
+    const MAX_GUESSES = 6;
+
+    // ==================== API BASE URL ====================
+    // When running inside Discord Activity, API calls go through Discord's proxy.
+    // We need to use the correct base URL depending on context.
+    let API_BASE = ''; // relative by default (works for direct browser access)
+
+    // ==================== DISCORD SDK SETUP ====================
+    let discordSdk = null;
+    let isDiscordActivity = false;
+
+    // Detect if we're inside a Discord Activity BEFORE trying SDK
+    function detectDiscordActivity() {
+      // Check URL indicators that Discord sets when loading an Activity
+      if (window.location.hostname.includes('discordsays.com')) return true;
+      if (window.location.search.includes('frame_id')) return true;
+      if (window.location.search.includes('instance_id')) return true;
+      // Check if we're in an iframe (Activities always run in iframe)
+      try { if (window.self !== window.top && document.referrer.includes('discord')) return true; } catch(e) { return true; }
+      return false;
+    }
+
+    async function setupDiscordSdk() {
+      // FIRST: detect Discord Activity environment regardless of SDK
+      if (detectDiscordActivity()) {
+        isDiscordActivity = true;
+        API_BASE = ''; // relative URLs through Discord's proxy
+        console.log('Detected Discord Activity environment');
+      }
+
+      try {
+        // Try to load and use the SDK for user auth
+        const SDK = (typeof DiscordSDK !== 'undefined') ? DiscordSDK
+                   : (typeof window.DiscordSDK !== 'undefined') ? window.DiscordSDK
+                   : null;
+
+        if (!SDK) {
+          console.log('Discord SDK not available' + (isDiscordActivity ? ' - continuing without auth' : ' - browser mode'));
+          return isDiscordActivity;
+        }
+
+        // Get client ID - try multiple sources
+        let clientId = null;
+
+        // From discordsays.com hostname: {client_id}.discordsays.com
+        const hostMatch = window.location.hostname.match(/^(\d+)\.discordsays\.com$/);
+        if (hostMatch) clientId = hostMatch[1];
+
+        // From URL params
+        if (!clientId) {
+          const params = new URLSearchParams(window.location.search);
+          clientId = params.get('client_id');
+        }
+
+        // From URL pattern
+        if (!clientId) {
+          const match = window.location.href.match(/client_id=([^&]+)/);
+          if (match) clientId = match[1];
+        }
+
+        // From our server config
+        if (!clientId) {
+          try {
+            const cfgRes = await fetch('/api/config');
+            const cfgData = await cfgRes.json();
+            clientId = cfgData.clientId;
+          } catch(e) {}
+        }
+
+        if (!clientId) {
+          console.log('No client ID found - skipping SDK auth');
+          return isDiscordActivity;
+        }
+
+        // Init SDK and authenticate
+        try {
+          discordSdk = new SDK(clientId);
+          await discordSdk.ready();
+          console.log('Discord SDK ready!');
+
+          const { code } = await discordSdk.commands.authorize({
+            client_id: clientId,
+            response_type: 'code',
+            state: '',
+            prompt: 'none',
+            scope: ['identify']
+          });
+
+          const tokenRes = await fetch('/api/discord-token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code })
+          });
+          const tokenData = await tokenRes.json();
+
+          if (tokenData.access_token) {
+            const auth = await discordSdk.commands.authenticate({
+              access_token: tokenData.access_token
+            });
+
+            if (auth?.user) {
+              gameState.userId = auth.user.id;
+              gameState.username = auth.user.global_name || auth.user.username;
+              const avatarHash = auth.user.avatar;
+              if (avatarHash) {
+                gameState.avatarUrl = `https://cdn.discordapp.com/avatars/${auth.user.id}/${avatarHash}.png?size=128`;
+              }
+              console.log(`Logged in as: ${gameState.username}`);
+            }
+          }
+        } catch (sdkErr) {
+          console.warn('Discord SDK auth failed, using anonymous mode:', sdkErr.message);
+        }
+
+        return isDiscordActivity;
+      } catch (err) {
+        console.warn('Discord SDK setup error:', err);
+      }
+      return isDiscordActivity;
+    }
+
+    // ==================== API HELPER ====================
+    async function apiFetch(path, options = {}) {
+      return fetch(`${API_BASE}${path}`, options);
+    }
+
+    // ==================== INIT ====================
+    async function init() {
+      // Try Discord SDK first
+      await setupDiscordSdk();
+
+      // Fallback: get user info from URL params
+      if (!gameState.userId) {
+        const params = new URLSearchParams(window.location.search);
+        gameState.userId = params.get('userId') || 'anon_' + Math.random().toString(36).substr(2, 9);
+        gameState.username = params.get('username') || 'Player';
+        gameState.avatarUrl = params.get('avatar') || null;
+      }
+
+      // Fetch game info
+      try {
+        const res = await apiFetch('/api/game');
+        const data = await res.json();
+
+        if (data.error) {
+          document.getElementById('splash-number').textContent = data.error;
+          document.getElementById('play-btn').disabled = true;
+          document.getElementById('play-btn').style.opacity = '0.5';
+          return;
+        }
+
+        gameState.wordleNumber = data.wordleNumber;
+
+        // Update splash screen
+        const dateStr = new Date(data.date + 'T00:00:00').toLocaleDateString('en-US', {
+          month: 'long', day: 'numeric', year: 'numeric'
+        });
+        document.getElementById('splash-date').textContent = dateStr;
+        document.getElementById('splash-number').textContent = `No. ${data.wordleNumber}`;
+        document.getElementById('header-wordle-number').textContent = `No. ${data.wordleNumber}`;
+
+        // Check for custom logo
+        const configRes = await apiFetch('/api/config');
+        const config = await configRes.json();
+        if (config.logoUrl) {
+          document.getElementById('splash-logo').innerHTML = `<img src="${config.logoUrl}" alt="Logo">`;
+        }
+
+        // Check if user already played today
+        const myGame = await apiFetch(`/api/my-game/${gameState.userId}`).then(r => r.json());
+        if (!myGame.notPlayed) {
+          gameState.guesses = myGame.guesses.map(g => {
+            if (Array.isArray(g) && g.length > 0 && Array.isArray(g[0])) {
+              return null;
+            }
+            return g;
+          }).filter(Boolean);
+
+          gameState.gameOver = true;
+          gameState.won = !!myGame.won;
+          gameState.currentRow = myGame.num_guesses;
+        }
+
+      } catch (err) {
+        console.error('Failed to load game:', err);
+        document.getElementById('splash-number').textContent = 'Failed to connect to server';
+      }
+
+      // AUTO-START: If running inside Discord Activity, skip splash screen
+      // and go straight to the game (the Play button doesn't work in iframe)
+      if (isDiscordActivity) {
+        console.log('Discord Activity detected - auto-starting game...');
+        startGame();
+      }
+    }
+
+    // ==================== START GAME ====================
+    async function startGame() {
+      document.getElementById('splash-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.add('active');
+
+      buildBoard();
+      setupKeyboard();
+
+      // If game was already played, restore it
+      if (gameState.gameOver && gameState.guesses.length > 0) {
+        await restoreGame();
+      }
+    }
+
+    function buildBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+      for (let r = 0; r < MAX_GUESSES; r++) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.id = `row-${r}`;
+        for (let c = 0; c < WORD_LENGTH; c++) {
+          const tile = document.createElement('div');
+          tile.className = 'tile';
+          tile.id = `tile-${r}-${c}`;
+          row.appendChild(tile);
+        }
+        board.appendChild(row);
+      }
+    }
+
+    async function restoreGame() {
+      // Re-evaluate each guess to get tile colors
+      for (let i = 0; i < gameState.guesses.length; i++) {
+        const guess = gameState.guesses[i];
+        if (typeof guess === 'string') {
+          for (let c = 0; c < WORD_LENGTH; c++) {
+            const tile = document.getElementById(`tile-${i}-${c}`);
+            tile.textContent = guess[c];
+            tile.classList.add('filled');
+          }
+          // Get evaluation from server
+          const res = await apiFetch('/api/guess', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ guess, userId: gameState.userId })
+          });
+          const data = await res.json();
+          if (data.result) {
+            for (let c = 0; c < WORD_LENGTH; c++) {
+              const tile = document.getElementById(`tile-${i}-${c}`);
+              tile.classList.add(data.result[c]);
+            }
+            updateKeyStates(guess, data.result);
+            gameState.evaluations.push(data.result);
+          }
+        }
+      }
+
+      // Show game over state
+      if (gameState.gameOver) {
+        showGameOver();
+      }
+    }
+
+    // ==================== KEYBOARD ====================
+    function setupKeyboard() {
+      // On-screen keyboard clicks
+      document.querySelectorAll('.key').forEach(key => {
+        key.addEventListener('click', () => {
+          const k = key.dataset.key;
+          handleKeyPress(k);
+        });
+      });
+
+      // Physical keyboard
+      document.addEventListener('keydown', (e) => {
+        if (gameState.gameOver) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const key = e.key.toUpperCase();
+        if (key === 'ENTER') handleKeyPress('ENTER');
+        else if (key === 'BACKSPACE' || key === 'DELETE') handleKeyPress('BACKSPACE');
+        else if (/^[A-Z]$/.test(key)) handleKeyPress(key);
+      });
+    }
+
+    function handleKeyPress(key) {
+      if (gameState.gameOver) return;
+
+      if (key === 'BACKSPACE') {
+        deleteLetter();
+      } else if (key === 'ENTER') {
+        submitGuess();
+      } else if (/^[A-Z]$/.test(key) && gameState.currentCol < WORD_LENGTH) {
+        addLetter(key);
+      }
+    }
+
+    function addLetter(letter) {
+      const tile = document.getElementById(`tile-${gameState.currentRow}-${gameState.currentCol}`);
+      tile.textContent = letter;
+      tile.classList.add('filled');
+      gameState.currentCol++;
+    }
+
+    function deleteLetter() {
+      if (gameState.currentCol === 0) return;
+      gameState.currentCol--;
+      const tile = document.getElementById(`tile-${gameState.currentRow}-${gameState.currentCol}`);
+      tile.textContent = '';
+      tile.classList.remove('filled');
+    }
+
+    async function submitGuess() {
+      if (gameState.currentCol < WORD_LENGTH) {
+        shakeRow(gameState.currentRow);
+        showToast('Not enough letters');
+        return;
+      }
+
+      // Build guess string
+      let guess = '';
+      for (let c = 0; c < WORD_LENGTH; c++) {
+        guess += document.getElementById(`tile-${gameState.currentRow}-${c}`).textContent;
+      }
+
+      // Send to server
+      try {
+        const res = await fetch('/api/guess', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ guess, userId: gameState.userId })
+        });
+        const data = await res.json();
+
+        if (data.error) {
+          shakeRow(gameState.currentRow);
+          showToast(data.error);
+          return;
+        }
+
+        // Animate reveal
+        await revealRow(gameState.currentRow, data.result);
+        updateKeyStates(guess, data.result);
+
+        gameState.guesses.push(guess);
+        gameState.evaluations.push(data.result);
+
+        if (data.correct) {
+          gameState.won = true;
+          gameState.gameOver = true;
+          await bounceRow(gameState.currentRow);
+          gameState.currentRow++;
+
+          const messages = ['Genius!', 'Magnificent!', 'Impressive!', 'Splendid!', 'Great!', 'Phew!'];
+          showToast(messages[gameState.currentRow - 1] || 'You got it!');
+
+          saveResult();
+          setTimeout(showGameOver, 1500);
+
+        } else if (gameState.currentRow >= MAX_GUESSES - 1) {
+          gameState.gameOver = true;
+          gameState.currentRow++;
+
+          // Reveal the answer
+          const revealRes = await apiFetch('/api/reveal', { method: 'POST' });
+          const revealData = await revealRes.json();
+          showToast(revealData.word || 'Better luck next time!', 3000);
+
+          saveResult();
+          setTimeout(showGameOver, 2000);
+
+        } else {
+          gameState.currentRow++;
+          gameState.currentCol = 0;
+        }
+
+      } catch (err) {
+        showToast('Connection error');
+        console.error(err);
+      }
+    }
+
+    // ==================== ANIMATIONS ====================
+    function revealRow(row, result) {
+      return new Promise(resolve => {
+        const tiles = [];
+        for (let c = 0; c < WORD_LENGTH; c++) {
+          tiles.push(document.getElementById(`tile-${row}-${c}`));
+        }
+
+        tiles.forEach((tile, i) => {
+          setTimeout(() => {
+            tile.classList.add('reveal');
+            setTimeout(() => {
+              tile.classList.add(result[i]);
+              tile.classList.remove('reveal');
+              if (i === WORD_LENGTH - 1) resolve();
+            }, 150);
+          }, i * 300);
+        });
+      });
+    }
+
+    function bounceRow(row) {
+      return new Promise(resolve => {
+        for (let c = 0; c < WORD_LENGTH; c++) {
+          const tile = document.getElementById(`tile-${row}-${c}`);
+          setTimeout(() => {
+            tile.classList.add('win-bounce');
+            if (c === WORD_LENGTH - 1) {
+              setTimeout(resolve, 600);
+            }
+          }, c * 100);
+        }
+      });
+    }
+
+    function shakeRow(row) {
+      const rowEl = document.getElementById(`row-${row}`);
+      rowEl.classList.add('shake');
+      setTimeout(() => rowEl.classList.remove('shake'), 400);
+    }
+
+    // ==================== KEY STATE TRACKING ====================
+    function updateKeyStates(guess, result) {
+      const priority = { correct: 3, present: 2, absent: 1 };
+
+      for (let i = 0; i < WORD_LENGTH; i++) {
+        const letter = guess[i];
+        const state = result[i];
+        const currentPriority = priority[keyStates[letter]] || 0;
+
+        if (priority[state] > currentPriority) {
+          keyStates[letter] = state;
+        }
+      }
+
+      // Update keyboard display
+      document.querySelectorAll('.key').forEach(key => {
+        const letter = key.dataset.key;
+        if (keyStates[letter]) {
+          key.className = `key ${keyStates[letter]}`;
+          if (letter === 'ENTER' || letter === 'BACKSPACE') {
+            key.classList.add('wide');
+          }
+        }
+      });
+    }
+
+    // ==================== TOAST MESSAGES ====================
+    function showToast(message, duration = 2000) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      toast.style.animationDuration = `${duration}ms`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), duration);
+    }
+
+    // ==================== GAME OVER ====================
+    function showGameOver() {
+      const banner = document.getElementById('game-over-banner');
+      banner.classList.add('active');
+
+      if (!gameState.won) {
+        apiFetch('/api/reveal', { method: 'POST' })
+          .then(r => r.json())
+          .then(data => {
+            if (data.word) {
+              document.getElementById('answer-text').textContent = `The word was: ${data.word}`;
+            }
+          });
+      }
+    }
+
+    async function saveResult() {
+      try {
+        await apiFetch('/api/result', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: gameState.userId,
+            username: gameState.username,
+            avatarUrl: gameState.avatarUrl,
+            guesses: gameState.evaluations,
+            numGuesses: gameState.currentRow,
+            won: gameState.won
+          })
+        });
+      } catch (err) {
+        console.error('Failed to save result:', err);
+      }
+    }
+
+    // ==================== SHARE ====================
+    function shareResult() {
+      const emojis = gameState.evaluations.map(row =>
+        row.map(cell => {
+          if (cell === 'correct') return '🟩';
+          if (cell === 'present') return '🟨';
+          return '⬛';
+        }).join('')
+      ).join('\n');
+
+      const status = gameState.won ? `${gameState.evaluations.length}/6` : 'X/6';
+      const text = `Arian B's Wordle No. ${gameState.wordleNumber} ${status}\n\n${emojis}`;
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Copied to clipboard!');
+        });
+      } else {
+        showToast('Share not available');
+      }
+    }
+
+    // ==================== STATS MODAL ====================
+    async function showStatsModal() {
+      const modal = document.getElementById('stats-modal');
+      modal.classList.add('active');
+
+      // Load personal stats
+      try {
+        const stats = await apiFetch(`/api/stats/player/${gameState.userId}`).then(r => r.json());
+
+        if (!stats.noData) {
+          document.getElementById('stat-played').textContent = stats.totalGames;
+          document.getElementById('stat-win').textContent = stats.winRate;
+          document.getElementById('stat-streak').textContent = stats.currentStreak;
+          document.getElementById('stat-max-streak').textContent = stats.maxStreak;
+
+          // Guess distribution
+          const distContainer = document.getElementById('guess-distribution');
+          distContainer.innerHTML = '';
+          const maxCount = Math.max(...Object.values(stats.distribution), 1);
+
+          for (let i = 1; i <= 6; i++) {
+            const count = stats.distribution[i] || 0;
+            const pct = Math.max((count / maxCount) * 100, 8);
+            const isHighlight = gameState.won && gameState.evaluations.length === i;
+
+            const row = document.createElement('div');
+            row.className = 'dist-row';
+            row.innerHTML = `
+              <div class="dist-num">${i}</div>
+              <div class="dist-bar ${isHighlight ? 'highlight' : ''}" style="width: ${pct}%">${count}</div>
+            `;
+            distContainer.appendChild(row);
+          }
+        }
+
+        // Load today's leaderboard
+        const todayStats = await apiFetch('/api/stats/today').then(r => r.json());
+        const lbContainer = document.getElementById('leaderboard-entries');
+        lbContainer.innerHTML = '';
+
+        if (todayStats.length === 0) {
+          lbContainer.innerHTML = '<p style="text-align:center;color:var(--subtext);font-size:13px">No one has played yet today</p>';
+        } else {
+          todayStats.forEach(entry => {
+            const status = entry.won ? `${entry.num_guesses}/6` : 'X/6';
+            const avatarSrc = entry.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(entry.username)}&background=538D4E&color=fff&size=72`;
+
+            const miniGrid = entry.guesses.map(row =>
+              `<div class="lb-mini-row">${row.map(cell =>
+                `<div class="lb-mini-cell ${cell}"></div>`
+              ).join('')}</div>`
+            ).join('');
+
+            const el = document.createElement('div');
+            el.className = 'lb-entry';
+            el.innerHTML = `
+              <img class="lb-avatar" src="${avatarSrc}" alt="${entry.username}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(entry.username)}&background=538D4E&color=fff&size=72'">
+              <div class="lb-info">
+                <div class="lb-name">${entry.username}</div>
+                <div class="lb-result">${status}</div>
+              </div>
+              <div class="lb-mini-grid">${miniGrid}</div>
+            `;
+            lbContainer.appendChild(el);
+          });
+        }
+      } catch (err) {
+        console.error('Stats error:', err);
+      }
+    }
+
+    function closeStatsModal() {
+      document.getElementById('stats-modal').classList.remove('active');
+    }
+
+    // Close modal on overlay click
+    document.getElementById('stats-modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('stats-modal')) closeStatsModal();
+    });
+
+    // ==================== THEME TOGGLE ====================
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+
+      // Toggle icons
+      document.getElementById('theme-icon-moon').style.display = next === 'dark' ? 'block' : 'none';
+      document.getElementById('theme-icon-sun').style.display = next === 'light' ? 'block' : 'none';
+
+      // Save preference
+      try { localStorage.setItem('wordle-theme', next); } catch(e) {}
+    }
+
+    // Load saved theme
+    try {
+      const saved = localStorage.getItem('wordle-theme');
+      if (saved) {
+        document.documentElement.setAttribute('data-theme', saved);
+        document.getElementById('theme-icon-moon').style.display = saved === 'dark' ? 'block' : 'none';
+        document.getElementById('theme-icon-sun').style.display = saved === 'light' ? 'block' : 'none';
+      }
+    } catch(e) {}
+
+    // ==================== BOOT ====================
+    init();
+  </script>
+</body>
+</html>
